@@ -1,7 +1,14 @@
 /** A submission that hangs longer than this is treated as the form being down. */
 const SUBMIT_TIMEOUT_MS = 20000;
 
-const SKIP_KEYS = new Set(['form-name', 'bot-field', 'website', 'form_loaded_at', 'consent']);
+const SKIP_KEYS = new Set([
+  'form-name',
+  'bot-field',
+  'website',
+  'form_loaded_at',
+  'consent',
+  'cf-turnstile-response',
+]);
 
 const FIELD_LABELS: Record<string, string> = {
   name: 'Name',

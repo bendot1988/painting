@@ -105,8 +105,11 @@ http://as-painting.co.uk/sample-page                           https://as-painti
 # /?p=:id is handled by netlify/edge-functions/wordpress-p-query.ts
 # (a _redirects rule to / would forward ?p= and loop)
 
-# Catch-all: any remaining www (and plain http apex) → https apex
-# (force_ssl is off so these rules can combine host + path into one hop)
+# Catch-all: www → https://as-painting.co.uk/:splat (301, force).
+# The target has no query of its own, so Netlify keeps the original query string.
+# http → https is included here for www and the apex so host + path stay one hop
+# while Force HTTPS is off in domain settings. When Netlify's platform Force HTTPS
+# is on, it upgrades http first — do not add another http rule that fights that.
 https://www.as-painting.co.uk/*    https://as-painting.co.uk/:splat  301!
 http://www.as-painting.co.uk/*     https://as-painting.co.uk/:splat  301!
 http://as-painting.co.uk/*         https://as-painting.co.uk/:splat  301!

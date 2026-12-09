@@ -89,6 +89,10 @@ const schemaJson = jsonLd ?? defaultJsonLd;
     <ContactFab />
 
     <script>
+      import { watchContactLinks } from '~/lib/track';
+
+      watchContactLinks();
+
       // Reveal-on-scroll
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) {

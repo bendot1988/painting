@@ -17,6 +17,13 @@ const {
   successUrl = thankYouPageHref,
 } = Astro.props;
 
+/** Public site key. Secret stays in TURNSTILE_SECRET_KEY on the function. */
+const TURNSTILE_SITE_KEY_FALLBACK = '0x4AAAAAAFSCddU7yet9G_P4';
+const turnstileSiteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim() ||
+  (typeof process !== 'undefined' ? process.env.TURNSTILE_SITE_KEY?.trim() : '') ||
+  TURNSTILE_SITE_KEY_FALLBACK;
+
 /** Path-only action for no-JS fallback */
 const netlifyAction = normalizeTrailingSlash(Astro.url.pathname);
 
@@ -164,7 +171,7 @@ const netlifyAction = normalizeTrailingSlash(Astro.url.pathname);
         <FormFallback />
 
         <div class="quote__turnstile quote__field--full">
-          <div class="cf-turnstile" data-sitekey="0x4AAAAAAFSCddU7yet9G_P4"></div>
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
         </div>
 
         <div class="quote__submit quote__field--full">
@@ -183,6 +190,7 @@ const netlifyAction = normalizeTrailingSlash(Astro.url.pathname);
 
 <script>
   import { hideFormFallback, sendNetlifyBackup, showFormFallback, submitSignal } from '~/lib/form-fallback';
+  import { TRACK_EVENTS, trackMonitorClick } from '~/lib/track';
 
   document.querySelectorAll<HTMLFormElement>('form.quote__form').forEach((form) => {
     if (form.dataset.netlifyBound) return;
@@ -220,6 +228,7 @@ const netlifyAction = normalizeTrailingSlash(Astro.url.pathname);
 
         const result = response.ok ? await response.json().catch(() => null) : null;
         if (response.ok && result?.ok) {
+          trackMonitorClick(TRACK_EVENTS.quote);
           await sendNetlifyBackup(result.netlifyForm);
           const name = body.get('name');
           const dest = new URL(successUrl, window.location.origin);

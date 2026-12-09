@@ -19,9 +19,17 @@
   # Functions import src/utils/lead-backup.ts
   node_bundler = "esbuild"
 
+# www → https://as-painting.co.uk/:splat (301, force) and the http → https
+# one-hop rules live in public/_redirects. Do not add a second host rule here.
+# Netlify can also force HTTPS in Domain management; that is separate from these rules.
+
 # Quote form: browser POSTs to netlify/functions/submit-quote.mjs (Resend).
-# Spam is filtered (honeypot + timing + heuristics). Blocked spam is emailed to
-# RESEND_BCC (or SPAM_NOTIFY_TO) with subject "[Spam blocked]" for review.
+# Spam is filtered (honeypot + 3s timing + URL/keyword heuristics). A filled
+# honeypot returns success and is not emailed. Submissions under 3 seconds
+# are rejected. Other blocked spam is emailed to RESEND_BCC (or SPAM_NOTIFY_TO)
+# with subject "[Spam blocked]" for review — not as a normal quote.
 # Every real submission is saved to Netlify Blobs (form-submissions). If Resend
 # fails, it is sent through Netlify Forms instead (public/netlify-forms.html).
 # Set RESEND_API_KEY, RESEND_FROM, RESEND_TO (and optional RESEND_BCC) in Netlify UI.
+# Turnstile: PUBLIC_TURNSTILE_SITE_KEY (build time, optional — the page falls
+# back to the current site key) and TURNSTILE_SECRET_KEY (function runtime, required).
