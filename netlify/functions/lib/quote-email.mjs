@@ -20,10 +20,16 @@ export async function sendQuoteEmail(data, meta = {}) {
   const spamCheck = assessSpam(data);
 
   if (spamCheck.spam) {
-    await notifySpamBlocked(data, formName, spamCheck.reason, meta.ip).catch((err) => {
-      console.error('Spam notify failed:', err);
-    });
-    // Fake success so bots do not retry forever
+    // Too fast: real rejection, no email. Honeypot: silent success, no email.
+    // Other filters keep a review copy (not the normal quote) so a real lead is not lost.
+    if (spamCheck.action === 'reject') {
+      return { ok: false, status: 400, message: 'Please wait a moment and try again' };
+    }
+    if (spamCheck.action !== 'silent') {
+      await notifySpamBlocked(data, formName, spamCheck.reason, meta.ip).catch((err) => {
+        console.error('Spam notify failed:', err);
+      });
+    }
     return { ok: true, spam: true };
   }
 

@@ -1,5 +1,6 @@
 import { sendQuoteEmail } from './lib/quote-email.mjs';
 import { connectBlobs } from '../../src/utils/lead-backup.ts';
+import { isHoneypotFilled } from './lib/spam-guard.mjs';
 import { verifyTurnstile } from './lib/turnstile.mjs';
 
 const ALLOWED_HOSTS = ['as-painting.co.uk', 'www.as-painting.co.uk', 'as-painting.netlify.app'];
@@ -29,6 +30,12 @@ export const handler = async (event) => {
 
   const formName = (data['form-name'] || 'quote').trim();
   const ip = clientIp(event);
+
+  // Filled honeypot: success response, no Turnstile call and no Resend email.
+  if (isHoneypotFilled(data)) {
+    console.info('Honeypot filled; dropping submission without email');
+    return json(200, { ok: true }, event);
+  }
 
   if (!TURNSTILE_EXEMPT_FORMS.has(formName)) {
     const human = await verifyTurnstile(data['cf-turnstile-response'], ip);
